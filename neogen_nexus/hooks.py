@@ -5,6 +5,15 @@ app_description = "Distribution and configuration layer for NeoGen ecosystem"
 app_email = "neogen.informatica@gmail.com"
 app_license = "gpl-3.0"
 
+required_apps = ["erpnext", "ogun"]
+
+fixtures = [
+    {
+        "dt": "Workspace",
+        "filters": [["module", "=", "Ogun"]]
+    }
+]
+
 # Apps
 # ------------------
 
