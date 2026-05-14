@@ -13,6 +13,14 @@ fixtures = [
         "filters": [["module", "=", "Ogun"]]
     },
     {
+        "dt": "Role",
+        "filters": [["role_name", "=", "Tecnico"]]
+    },
+    {
+        "dt": "Custom DocPerm",
+        "filters": [["role", "=", "Tecnico"]]
+    },
+    {
         "dt": "Role Profile",
         "filters": [["role_profile", "=", "Tecnico"]]
     },
