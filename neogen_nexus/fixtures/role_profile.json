@@ -1,0 +1,41 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2026-05-14 16:43:17.387286",
+  "name": "Tecnico",
+  "role_profile": "Tecnico",
+  "roles": [
+   {
+    "parent": "Tecnico",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Tecnico"
+   },
+   {
+    "parent": "Tecnico",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock User"
+   },
+   {
+    "parent": "Tecnico",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Support Team"
+   },
+   {
+    "parent": "Tecnico",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Tecnico",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales User"
+   }
+  ]
+ }
+]

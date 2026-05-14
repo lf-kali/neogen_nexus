@@ -11,6 +11,14 @@ fixtures = [
     {
         "dt": "Workspace",
         "filters": [["module", "=", "Ogun"]]
+    },
+    {
+        "dt": "Role Profile",
+        "filters": [["role_profile", "=", "Tecnico"]]
+    },
+    {
+        "dt": "Module Profile",
+        "filters": [["module_profile_name", "=", "Tecnico"]]
     }
 ]
 
