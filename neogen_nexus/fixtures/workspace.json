@@ -1,16 +1,16 @@
 [
  {
   "charts": [],
-  "content": "[{\"id\":\"xGQarpgawF\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Bancada</span>\",\"col\":12}},{\"id\":\"mPjzxEw2n_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nova OS\",\"col\":3}},{\"id\":\"rWL04_nKmz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ordens de Serviço\",\"col\":3}},{\"id\":\"zFAn5AXFg6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Celulares\",\"col\":3}},{\"id\":\"uzTPHtDGFf\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Notebooks\",\"col\":3}}]",
+  "content": "[{\"id\":\"4w8oOmOgA6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Ordens de Serviço</b></span>\",\"col\":12}},{\"id\":\"cyDnP_zziD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mPjzxEw2n_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nova OS\",\"col\":6}},{\"id\":\"rWL04_nKmz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ordens de Serviço\",\"col\":6}},{\"id\":\"PgBc4-IJqt\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fOcRkhOq1u\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total em bancada\",\"col\":6}},{\"id\":\"1GgsCS0dR-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Valor Estimado\",\"col\":6}},{\"id\":\"Ao-Q3qgc1V\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Cancelado\",\"col\":12}},{\"id\":\"4o8pgwFAZv\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"tXthcHfkHu\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Ordens de serviço\",\"col\":12}}]",
   "custom_blocks": [],
   "docstatus": 0,
   "doctype": "Workspace",
   "for_user": "",
   "hide_custom": 0,
-  "icon": "getting-started",
+  "icon": "small-file",
   "indicator_color": "",
   "is_hidden": 0,
-  "label": "Bancada",
+  "label": "Ordens de serviço",
   "links": [
    {
     "dependencies": null,
@@ -20,11 +20,11 @@
     "is_query_report": 0,
     "label": "Ordens de Serviço",
     "link_count": 0,
-    "link_to": "Ordem de Servico",
+    "link_to": "Ordem De Servico",
     "link_type": "DocType",
     "onboard": 0,
     "only_for": null,
-    "parent": "Bancada",
+    "parent": "Ordens de serviço",
     "parentfield": "links",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -42,24 +42,55 @@
     "link_type": "DocType",
     "onboard": 0,
     "only_for": null,
-    "parent": "Bancada",
+    "parent": "Ordens de serviço",
     "parentfield": "links",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
     "type": "Link"
    }
   ],
-  "modified": "2026-05-14 15:01:27.807201",
+  "modified": "2026-07-21 22:03:02.739476",
   "module": "Ogun",
-  "name": "Bancada",
-  "number_cards": [],
+  "name": "Ordens de serviço",
+  "number_cards": [
+   {
+    "label": "Total Cancelado",
+    "number_card_name": "Total Cancelado",
+    "parent": "Ordens de serviço",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Valor Estimado",
+    "number_card_name": "Valor Estimado",
+    "parent": "Ordens de serviço",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Total em bancada",
+    "number_card_name": "Total em bancada",
+    "parent": "Ordens de serviço",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   }
+  ],
   "parent_page": "",
   "public": 1,
-  "quick_lists": [],
+  "quick_lists": [
+   {
+    "document_type": "Ordem De Servico",
+    "label": "Ordens de serviço",
+    "parent": "Ordens de serviço",
+    "parentfield": "quick_lists",
+    "parenttype": "Workspace",
+    "quick_list_filter": "[]"
+   }
+  ],
   "restrict_to_domain": null,
   "roles": [
    {
-    "parent": "Bancada",
+    "parent": "Ordens de serviço",
     "parentfield": "roles",
     "parenttype": "Workspace",
     "role": "Tecnico"
@@ -74,8 +105,8 @@
     "icon": null,
     "kanban_board": null,
     "label": "Nova OS",
-    "link_to": "Ordem de Servico",
-    "parent": "Bancada",
+    "link_to": "Ordem De Servico",
+    "parent": "Ordens de serviço",
     "parentfield": "shortcuts",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -91,42 +122,8 @@
     "icon": null,
     "kanban_board": null,
     "label": "Ordens de Serviço",
-    "link_to": "Ordem de Servico",
-    "parent": "Bancada",
-    "parentfield": "shortcuts",
-    "parenttype": "Workspace",
-    "report_ref_doctype": null,
-    "restrict_to_domain": null,
-    "stats_filter": "[]",
-    "type": "DocType",
-    "url": null
-   },
-   {
-    "color": "Grey",
-    "doc_view": "List",
-    "format": null,
-    "icon": null,
-    "kanban_board": null,
-    "label": "Celulares",
-    "link_to": "Celular",
-    "parent": "Bancada",
-    "parentfield": "shortcuts",
-    "parenttype": "Workspace",
-    "report_ref_doctype": null,
-    "restrict_to_domain": null,
-    "stats_filter": "[]",
-    "type": "DocType",
-    "url": null
-   },
-   {
-    "color": "Grey",
-    "doc_view": "List",
-    "format": null,
-    "icon": null,
-    "kanban_board": null,
-    "label": "Notebooks",
-    "link_to": "Notebook",
-    "parent": "Bancada",
+    "link_to": "Ordem De Servico",
+    "parent": "Ordens de serviço",
     "parentfield": "shortcuts",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -136,6 +133,6 @@
     "url": null
    }
   ],
-  "title": "Bancada"
+  "title": "Ordens de serviço"
  }
 ]

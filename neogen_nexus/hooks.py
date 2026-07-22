@@ -27,6 +27,14 @@ fixtures = [
     {
         "dt": "Module Profile",
         "filters": [["module_profile_name", "=", "Tecnico"]]
+    },
+    # {
+    #     "dt": "Number Card",
+    #     "filters": [["name", "=", "Taxa de Conversão"]]
+    # }
+    {
+        "dt": "Number Card",
+        "filters": [["module", "=", "Neogen Nexus"]]
     }
 ]
 

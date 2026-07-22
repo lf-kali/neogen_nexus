@@ -1,0 +1,44 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"uSUBDipwlH\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Clientes</span>\",\"col\":12}},{\"id\":\"tcITjLEFTN\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Clientes\",\"col\":12}},{\"id\":\"vkc33EglvZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Novo Cliente\",\"col\":3}}]",
+ "creation": "2026-07-09 18:59:29.265336",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "support",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Clientes",
+ "links": [],
+ "modified": "2026-07-21 22:03:02.806167",
+ "modified_by": "Administrator",
+ "module": "NeoGen Nexus",
+ "name": "Clientes",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [
+  {
+   "document_type": "Customer",
+   "label": "Clientes",
+   "quick_list_filter": "[]"
+  }
+ ],
+ "roles": [],
+ "sequence_id": 4.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "New",
+   "label": "Novo Cliente",
+   "link_to": "Customer",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Clientes"
+}
