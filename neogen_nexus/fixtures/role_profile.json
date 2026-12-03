@@ -14,19 +14,31 @@
     "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
     "role": "Sales Manager"
    },
    {
     "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Stock Manager"
+    "role": "Sales Master Manager"
    },
    {
     "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Accounts Manager"
+    "role": "Sales User"
    },
    {
     "parent": "Gestor",
@@ -38,7 +50,73 @@
     "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
+    "role": "Purchase Master Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Purchase User"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock User"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
     "role": "Item Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Projects Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Projects User"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Maintenance Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Maintenance User"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Quality Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Manufacturing Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Manufacturing User"
    },
    {
     "parent": "Gestor",
