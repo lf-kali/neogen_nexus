@@ -1,40 +1,76 @@
 [
  {
-  "docstatus": 0,
   "doctype": "Role Profile",
-  "modified": "2026-05-14 16:43:17.387286",
-  "name": "Tecnico",
-  "role_profile": "Tecnico",
+  "name": "Gestor",
+  "role_profile": "Gestor",
   "roles": [
    {
-    "parent": "Tecnico",
+    "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Tecnico"
+    "role": "Gestor"
    },
    {
-    "parent": "Tecnico",
+    "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Stock User"
+    "role": "Sales Manager"
    },
    {
-    "parent": "Tecnico",
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Purchase Manager"
+   },
+   {
+    "parent": "Gestor",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Item Manager"
+   },
+   {
+    "parent": "Gestor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
     "role": "Support Team"
-   },
+   }
+  ]
+ },
+ {
+  "doctype": "Role Profile",
+  "name": "T\u00e9cnico",
+  "role_profile": "T\u00e9cnico",
+  "roles": [
    {
-    "parent": "Tecnico",
+    "parent": "T\u00e9cnico",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Accounts User"
-   },
+    "role": "T\u00e9cnico"
+   }
+  ]
+ },
+ {
+  "doctype": "Role Profile",
+  "name": "Vendedor",
+  "role_profile": "Vendedor",
+  "roles": [
    {
-    "parent": "Tecnico",
+    "parent": "Vendedor",
     "parentfield": "roles",
     "parenttype": "Role Profile",
-    "role": "Sales User"
+    "role": "Vendedor"
    }
   ]
  }

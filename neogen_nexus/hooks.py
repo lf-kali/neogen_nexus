@@ -13,25 +13,11 @@ fixtures = [
         "filters": [["module", "=", "Ogun"]]
     },
     {
-        "dt": "Role",
-        "filters": [["role_name", "=", "Tecnico"]]
-    },
-    {
-        "dt": "Custom DocPerm",
-        "filters": [["role", "=", "Tecnico"]]
-    },
-    {
+        # Os papéis (Role) vêm do app ogun; aqui ficam só os perfis que
+        # combinam esses papéis com os do ERPNext.
         "dt": "Role Profile",
-        "filters": [["role_profile", "=", "Tecnico"]]
+        "filters": [["role_profile", "in", ["Gestor", "Técnico", "Vendedor"]]]
     },
-    {
-        "dt": "Module Profile",
-        "filters": [["module_profile_name", "=", "Tecnico"]]
-    },
-    # {
-    #     "dt": "Number Card",
-    #     "filters": [["name", "=", "Taxa de Conversão"]]
-    # }
     {
         "dt": "Number Card",
         "filters": [["module", "=", "NeoGen Nexus"]]
