@@ -34,7 +34,7 @@ fixtures = [
     # }
     {
         "dt": "Number Card",
-        "filters": [["module", "=", "Neogen Nexus"]]
+        "filters": [["module", "=", "NeoGen Nexus"]]
     }
 ]
 

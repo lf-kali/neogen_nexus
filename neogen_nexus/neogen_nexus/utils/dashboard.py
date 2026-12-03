@@ -3,12 +3,15 @@
 import frappe
 
 @frappe.whitelist()
-def taxa_conversao_orcamentos():
+def taxa_conversao_orcamentos(filters=None):
+    """Método do Number Card custom: devolve o formato { value, fieldtype }."""
     total = frappe.db.count("Orcamento")
     aprovados = frappe.db.count("Orcamento", {"status": "Aprovado"})
 
-    if not total:
-        return 0
+    taxa = round((aprovados / total) * 100, 2) if total else 0
 
-    taxa = (aprovados / total) * 100
-    return round(taxa, 2)
+    return {
+        "value": taxa,
+        "fieldtype": "Percent",
+        "route": ["List", "Orcamento"],
+    }
