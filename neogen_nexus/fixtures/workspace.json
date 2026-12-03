@@ -1,7 +1,7 @@
 [
  {
   "charts": [],
-  "content": "[{\"id\":\"4w8oOmOgA6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Ordens de Serviço</b></span>\",\"col\":12}},{\"id\":\"cyDnP_zziD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mPjzxEw2n_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nova OS\",\"col\":6}},{\"id\":\"rWL04_nKmz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ordens de Serviço\",\"col\":6}},{\"id\":\"PgBc4-IJqt\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fOcRkhOq1u\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total em bancada\",\"col\":6}},{\"id\":\"1GgsCS0dR-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Valor Estimado\",\"col\":6}},{\"id\":\"Ao-Q3qgc1V\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Cancelado\",\"col\":12}},{\"id\":\"4o8pgwFAZv\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"tXthcHfkHu\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Ordens de serviço\",\"col\":12}}]",
+  "content": "[{\"id\":\"4w8oOmOgA6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Ordens de Servi\u00e7o</b></span>\",\"col\":12}},{\"id\":\"cyDnP_zziD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mPjzxEw2n_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nova OS\",\"col\":6}},{\"id\":\"rWL04_nKmz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Ordens de Servi\u00e7o\",\"col\":6}},{\"id\":\"solStatusSc1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Solicita\u00e7\u00f5es de status\",\"col\":6}},{\"id\":\"PgBc4-IJqt\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fOcRkhOq1u\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total em bancada\",\"col\":6}},{\"id\":\"1GgsCS0dR-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Valor Estimado\",\"col\":6}},{\"id\":\"Ao-Q3qgc1V\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Cancelado\",\"col\":12}},{\"id\":\"4o8pgwFAZv\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"tXthcHfkHu\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Ordens de servi\u00e7o\",\"col\":12}}]",
   "custom_blocks": [],
   "docstatus": 0,
   "doctype": "Workspace",
@@ -10,7 +10,7 @@
   "icon": "small-file",
   "indicator_color": "",
   "is_hidden": 0,
-  "label": "Ordens de serviço",
+  "label": "Ordens de servi\u00e7o",
   "links": [
    {
     "dependencies": null,
@@ -18,13 +18,13 @@
     "hidden": 0,
     "icon": null,
     "is_query_report": 0,
-    "label": "Ordens de Serviço",
+    "label": "Ordens de Servi\u00e7o",
     "link_count": 0,
     "link_to": "Ordem De Servico",
     "link_type": "DocType",
     "onboard": 0,
     "only_for": null,
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "links",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -42,35 +42,35 @@
     "link_type": "DocType",
     "onboard": 0,
     "only_for": null,
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "links",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
     "type": "Link"
    }
   ],
-  "modified": "2026-07-21 22:03:02.739476",
+  "modified": "2026-12-03 12:30:00.000000",
   "module": "Ogun",
-  "name": "Ordens de serviço",
+  "name": "Ordens de servi\u00e7o",
   "number_cards": [
    {
     "label": "Total Cancelado",
     "number_card_name": "Total Cancelado",
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "number_cards",
     "parenttype": "Workspace"
    },
    {
     "label": "Valor Estimado",
     "number_card_name": "Valor Estimado",
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "number_cards",
     "parenttype": "Workspace"
    },
    {
     "label": "Total em bancada",
     "number_card_name": "Total em bancada",
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "number_cards",
     "parenttype": "Workspace"
    }
@@ -80,8 +80,8 @@
   "quick_lists": [
    {
     "document_type": "Ordem De Servico",
-    "label": "Ordens de serviço",
-    "parent": "Ordens de serviço",
+    "label": "Ordens de servi\u00e7o",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "quick_lists",
     "parenttype": "Workspace",
     "quick_list_filter": "[]"
@@ -90,10 +90,16 @@
   "restrict_to_domain": null,
   "roles": [
    {
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "roles",
     "parenttype": "Workspace",
-    "role": "Tecnico"
+    "role": "Gestor"
+   },
+   {
+    "parent": "Ordens de servi\u00e7o",
+    "parentfield": "roles",
+    "parenttype": "Workspace",
+    "role": "T\u00e9cnico"
    }
   ],
   "sequence_id": 1.0,
@@ -106,7 +112,7 @@
     "kanban_board": null,
     "label": "Nova OS",
     "link_to": "Ordem De Servico",
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "shortcuts",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -121,9 +127,9 @@
     "format": null,
     "icon": null,
     "kanban_board": null,
-    "label": "Ordens de Serviço",
+    "label": "Ordens de Servi\u00e7o",
     "link_to": "Ordem De Servico",
-    "parent": "Ordens de serviço",
+    "parent": "Ordens de servi\u00e7o",
     "parentfield": "shortcuts",
     "parenttype": "Workspace",
     "report_ref_doctype": null,
@@ -131,8 +137,26 @@
     "stats_filter": "[]",
     "type": "DocType",
     "url": null
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "format": null,
+    "icon": null,
+    "kanban_board": null,
+    "label": "Solicita\u00e7\u00f5es de status",
+    "link_to": "Solicitacao Status OS",
+    "parent": "Ordens de servi\u00e7o",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace",
+    "report_ref_doctype": null,
+    "restrict_to_domain": null,
+    "stats_filter": "[]",
+    "type": "DocType",
+    "url": null,
+    "idx": 3
    }
   ],
-  "title": "Ordens de serviço"
+  "title": "Ordens de servi\u00e7o"
  }
 ]
