@@ -49,7 +49,7 @@
     "type": "Link"
    }
   ],
-  "modified": "2026-12-03 12:30:00.000000",
+  "modified": "2026-12-05 13:00:00.000000",
   "module": "Ogun",
   "name": "Ordens de servi\u00e7o",
   "number_cards": [
@@ -94,12 +94,6 @@
     "parentfield": "roles",
     "parenttype": "Workspace",
     "role": "Gestor"
-   },
-   {
-    "parent": "Ordens de servi\u00e7o",
-    "parentfield": "roles",
-    "parenttype": "Workspace",
-    "role": "T\u00e9cnico"
    }
   ],
   "sequence_id": 1.0,
@@ -158,5 +152,81 @@
    }
   ],
   "title": "Ordens de servi\u00e7o"
+ },
+ {
+  "charts": [],
+  "content": "[{\"id\":\"bncHeader01\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Minha bancada</b></span>\",\"col\":12}},{\"id\":\"bncSpacer01\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"bncShortOS1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Minhas OS\",\"col\":6}},{\"id\":\"bncShortSol\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Minhas solicita\u00e7\u00f5es\",\"col\":6}},{\"id\":\"bncSpacer02\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"bncCardBanc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total em bancada\",\"col\":12}},{\"id\":\"bncSpacer03\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"bncQuickOS1\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Minhas OS\",\"col\":12}}]",
+  "creation": "2026-12-05 13:00:00.000000",
+  "custom_blocks": [],
+  "docstatus": 0,
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+  "icon": "tool",
+  "idx": 0,
+  "indicator_color": "",
+  "is_hidden": 0,
+  "label": "Bancada",
+  "links": [],
+  "modified": "2026-12-05 13:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Ogun",
+  "name": "Bancada",
+  "number_cards": [
+   {
+    "label": "Total em bancada",
+    "number_card_name": "Total em bancada",
+    "parent": "Bancada",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   }
+  ],
+  "owner": "Administrator",
+  "parent_page": "",
+  "public": 1,
+  "quick_lists": [
+   {
+    "document_type": "Ordem De Servico",
+    "label": "Minhas OS",
+    "quick_list_filter": "[]",
+    "parent": "Bancada",
+    "parentfield": "quick_lists",
+    "parenttype": "Workspace"
+   }
+  ],
+  "roles": [
+   {
+    "role": "T\u00e9cnico",
+    "parent": "Bancada",
+    "parentfield": "roles",
+    "parenttype": "Workspace"
+   }
+  ],
+  "sequence_id": 2.0,
+  "shortcuts": [
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Minhas OS",
+    "link_to": "Ordem De Servico",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Bancada",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Minhas solicita\u00e7\u00f5es",
+    "link_to": "Solicitacao Status OS",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Bancada",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   }
+  ],
+  "title": "Bancada"
  }
 ]
