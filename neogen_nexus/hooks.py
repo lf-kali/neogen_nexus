@@ -21,6 +21,11 @@ fixtures = [
     {
         "dt": "Number Card",
         "filters": [["module", "=", "NeoGen Nexus"]]
+    },
+    {
+        # Campos extras de Item (preços e estoque) e de Stock Entry (motivos).
+        "dt": "Custom Field",
+        "filters": [["module", "=", "NeoGen Nexus"]]
     }
 ]
 
@@ -63,6 +68,7 @@ fixtures = [
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Item": "public/js/item.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -155,6 +161,14 @@ fixtures = [
 # Document Events
 # ---------------
 # Hook on document methods and events
+
+doc_events = {
+	"Item": {
+		"onload": "neogen_nexus.neogen_nexus.item.onload",
+		"validate": "neogen_nexus.neogen_nexus.item.validate",
+		"on_update": "neogen_nexus.neogen_nexus.item.on_update",
+	},
+}
 
 # doc_events = {
 # 	"*": {
