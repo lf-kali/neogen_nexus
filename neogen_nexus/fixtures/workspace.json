@@ -228,5 +228,230 @@
    }
   ],
   "title": "Bancada"
+ },
+ {
+  "charts": [],
+  "content": "[{\"id\":\"vndHeadOrc1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Or\u00e7amentos</b></span>\",\"col\":12}},{\"id\":\"vndShNovoOr\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Novo Or\u00e7amento\",\"col\":4}},{\"id\":\"vndShOrcAbe\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Or\u00e7amentos pendentes\",\"col\":4}},{\"id\":\"vndShOrcTod\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Or\u00e7amentos\",\"col\":4}},{\"id\":\"vndCardTot1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Or\u00e7amentos Totais\",\"col\":4}},{\"id\":\"vndCardApr1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Or\u00e7amentos Aprovados\",\"col\":4}},{\"id\":\"vndCardTax1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Taxa de Convers\u00e3o\",\"col\":4}},{\"id\":\"vndSpacer01\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"vndHeadCrm1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>CRM</b></span>\",\"col\":12}},{\"id\":\"vndShNovoLd\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Novo Lead\",\"col\":4}},{\"id\":\"vndShOportA\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Oportunidades abertas\",\"col\":4}},{\"id\":\"vndShClient\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Clientes\",\"col\":4}},{\"id\":\"vndCardCrm1\",\"type\":\"card\",\"data\":{\"card_name\":\"CRM\",\"col\":4}},{\"id\":\"vndSpacer02\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"vndQuickOrc\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Or\u00e7amentos recentes\",\"col\":12}}]",
+  "creation": "2026-12-07 12:00:00.000000",
+  "custom_blocks": [],
+  "docstatus": 0,
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+  "icon": "sell",
+  "idx": 0,
+  "indicator_color": "",
+  "is_hidden": 0,
+  "label": "Vendas",
+  "links": [
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "CRM",
+    "link_count": 6,
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Card Break",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Leads",
+    "link_count": 0,
+    "link_to": "Lead",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Oportunidades",
+    "link_count": 0,
+    "link_to": "Opportunity",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Prospects",
+    "link_count": 0,
+    "link_to": "Prospect",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Clientes",
+    "link_count": 0,
+    "link_to": "Customer",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Contatos",
+    "link_count": 0,
+    "link_to": "Contact",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   },
+   {
+    "hidden": 0,
+    "is_query_report": 0,
+    "label": "Endere\u00e7os",
+    "link_count": 0,
+    "link_to": "Address",
+    "link_type": "DocType",
+    "onboard": 0,
+    "type": "Link",
+    "parent": "Vendas",
+    "parentfield": "links",
+    "parenttype": "Workspace"
+   }
+  ],
+  "modified": "2026-12-07 12:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Ogun",
+  "name": "Vendas",
+  "number_cards": [
+   {
+    "label": "Or\u00e7amentos Totais",
+    "number_card_name": "Or\u00e7amentos Totais",
+    "parent": "Vendas",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Or\u00e7amentos Aprovados",
+    "number_card_name": "Or\u00e7amentos Aprovados",
+    "parent": "Vendas",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Taxa de Convers\u00e3o",
+    "number_card_name": "Taxa de Convers\u00e3o",
+    "parent": "Vendas",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   }
+  ],
+  "owner": "Administrator",
+  "parent_page": "",
+  "public": 1,
+  "quick_lists": [
+   {
+    "document_type": "Orcamento",
+    "label": "Or\u00e7amentos recentes",
+    "quick_list_filter": "[]",
+    "parent": "Vendas",
+    "parentfield": "quick_lists",
+    "parenttype": "Workspace"
+   }
+  ],
+  "roles": [
+   {
+    "role": "Vendedor",
+    "parent": "Vendas",
+    "parentfield": "roles",
+    "parenttype": "Workspace"
+   }
+  ],
+  "sequence_id": 3.0,
+  "shortcuts": [
+   {
+    "color": "Grey",
+    "doc_view": "New",
+    "label": "Novo Or\u00e7amento",
+    "link_to": "Orcamento",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Or\u00e7amentos pendentes",
+    "link_to": "Orcamento",
+    "stats_filter": "[[\"Orcamento\",\"status\",\"=\",\"Pendente\",false]]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Or\u00e7amentos",
+    "link_to": "Orcamento",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "New",
+    "label": "Novo Lead",
+    "link_to": "Lead",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Oportunidades abertas",
+    "link_to": "Opportunity",
+    "stats_filter": "[[\"Opportunity\",\"status\",\"=\",\"Open\",false]]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "label": "Clientes",
+    "link_to": "Customer",
+    "stats_filter": "[]",
+    "type": "DocType",
+    "parent": "Vendas",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace"
+   }
+  ],
+  "title": "Vendas"
  }
 ]
