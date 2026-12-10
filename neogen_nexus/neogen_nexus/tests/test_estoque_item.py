@@ -69,7 +69,6 @@ class TestEstoqueItem(FrappeTestCase):
 			"item_code": "NX-TESTE-" + frappe.generate_hash(length=8).upper(),
 			"item_group": self.item_group,
 			"stock_uom": self.uom,
-			"is_stock_item": 1,
 			"precos_compra": [{"price_list": PL_COMPRA, "price_list_rate": 10}],
 		}
 		dados.update(campos)
@@ -83,7 +82,7 @@ class TestEstoqueItem(FrappeTestCase):
 		return saldo_no_armazem(item_code, armazem or self.armazem_a).qty
 
 	def nova_os(self, tecnico, status="Em andamento"):
-		item_servico = self.novo_item(is_stock_item=0, precos_compra=[])
+		item_servico = self.novo_item(precos_compra=[])
 		os_doc = frappe.get_doc(
 			{
 				"doctype": "Ordem De Servico",
@@ -142,6 +141,32 @@ class TestEstoqueItem(FrappeTestCase):
 		item.warehouse_estoque = self.armazem_b
 		with self.assertRaisesRegex(frappe.ValidationError, "Transferir"):
 			item.save()
+
+	# ─── "Controlar estoque" manda no is_stock_item ──────────────────────
+
+	def test_sem_controlar_estoque_o_item_nao_e_de_estoque(self):
+		# O padrão do ERPNext é is_stock_item=1; em_estoque desligado vence.
+		item = self.novo_item(is_stock_item=1)
+		self.assertEqual(item.is_stock_item, 0)
+
+	def test_controlar_estoque_liga_is_stock_item(self):
+		item = self.novo_item(em_estoque=1, warehouse_estoque=self.armazem_a, quantidade=0)
+		self.assertEqual(item.is_stock_item, 1)
+
+	def test_desmarcar_controlar_estoque_sem_historico_desliga(self):
+		item = self.novo_item(em_estoque=1, warehouse_estoque=self.armazem_a, quantidade=0)
+		item.reload()
+		item.em_estoque = 0
+		item.save()
+		self.assertEqual(frappe.db.get_value("Item", item.name, "is_stock_item"), 0)
+
+	def test_desmarcar_controlar_estoque_com_historico_bloqueia(self):
+		item = self.item_com_estoque(5)
+		item.reload()
+		item.em_estoque = 0
+		with self.assertRaisesRegex(frappe.ValidationError, "Controlar estoque"):
+			item.save()
+		self.assertEqual(frappe.db.get_value("Item", item.name, "is_stock_item"), 1)
 
 	def test_opening_stock_preenchido_da_erro(self):
 		with self.assertRaisesRegex(frappe.ValidationError, "opening_stock"):
@@ -315,11 +340,18 @@ def _item_group(nome):
 			{
 				"doctype": "Item Group",
 				"item_group_name": nome,
-				"parent_item_group": "All Item Groups",
+				"parent_item_group": _grupo_raiz(),
 				"is_group": 0,
 			}
 		).insert(ignore_permissions=True)
 	return nome
+
+
+def _grupo_raiz():
+	"""O nome do grupo raiz depende do idioma do setup ("All Item Groups", "Todos os Grupos"...)."""
+	return frappe.db.get_value(
+		"Item Group", {"is_group": 1, "parent_item_group": ("in", ("", None))}, "name"
+	) or frappe.db.get_value("Item Group", {"is_group": 1}, "name", order_by="lft asc")
 
 
 def _uom(nome):
