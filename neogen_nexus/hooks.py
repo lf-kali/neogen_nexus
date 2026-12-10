@@ -26,6 +26,12 @@ fixtures = [
         # Campos extras de Item (preços e estoque) e de Stock Entry (motivos).
         "dt": "Custom Field",
         "filters": [["module", "=", "NeoGen Nexus"]]
+    },
+    {
+        # Esconde opening_stock / valuation_rate / standard_rate do Item
+        # (estoque e preço vêm das tabelas da NeoGen).
+        "dt": "Property Setter",
+        "filters": [["module", "=", "NeoGen Nexus"]]
     }
 ]
 
@@ -166,6 +172,7 @@ doc_events = {
 	"Item": {
 		"onload": "neogen_nexus.neogen_nexus.item.onload",
 		"validate": "neogen_nexus.neogen_nexus.item.validate",
+		"after_insert": "neogen_nexus.neogen_nexus.item.after_insert",
 		"on_update": "neogen_nexus.neogen_nexus.item.on_update",
 	},
 }
