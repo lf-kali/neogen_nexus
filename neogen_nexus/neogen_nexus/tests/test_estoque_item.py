@@ -69,7 +69,6 @@ class TestEstoqueItem(FrappeTestCase):
 			"item_code": "NX-TESTE-" + frappe.generate_hash(length=8).upper(),
 			"item_group": self.item_group,
 			"stock_uom": self.uom,
-			"is_stock_item": 1,
 			"precos_compra": [{"price_list": PL_COMPRA, "price_list_rate": 10}],
 		}
 		dados.update(campos)
@@ -83,7 +82,7 @@ class TestEstoqueItem(FrappeTestCase):
 		return saldo_no_armazem(item_code, armazem or self.armazem_a).qty
 
 	def nova_os(self, tecnico, status="Em andamento"):
-		item_servico = self.novo_item(is_stock_item=0, precos_compra=[])
+		item_servico = self.novo_item(precos_compra=[])
 		os_doc = frappe.get_doc(
 			{
 				"doctype": "Ordem De Servico",
@@ -97,8 +96,11 @@ class TestEstoqueItem(FrappeTestCase):
 		os_doc.flags.ignore_permissions = True
 		return os_doc.insert()
 
-	def contar_reconciliacoes(self, item_code):
-		return frappe.db.count("Stock Reconciliation Item", {"item_code": item_code, "docstatus": 1})
+	def contar_lancamentos(self, item_code):
+		"""Documentos de estoque submetidos do item (reconciliação ou Stock Entry)."""
+		return frappe.db.count(
+			"Stock Ledger Entry", {"item_code": item_code, "is_cancelled": 0}
+		)
 
 	# ─── criação e edição do Item ────────────────────────────────────────
 
@@ -106,7 +108,36 @@ class TestEstoqueItem(FrappeTestCase):
 		item = self.item_com_estoque(10)
 
 		self.assertEqual(self.saldo(item.name), 10)
-		self.assertEqual(self.contar_reconciliacoes(item.name), 1)
+		self.assertEqual(self.contar_lancamentos(item.name), 1)
+
+	def test_estoque_inicial_sem_conta_de_abertura_num_site_sem_lancamentos(self):
+		# Num site sem nenhum lançamento, o ERPNext trata a reconciliação como
+		# abertura e recusa a conta de ajuste. Sem conta de abertura, o estoque
+		# inicial vira uma Entrada de Material (como o opening_stock nativo).
+		with (
+			patch("neogen_nexus.neogen_nexus.estoque._site_tem_lancamento_de_estoque", return_value=False),
+			patch("neogen_nexus.neogen_nexus.estoque._conta_de_abertura", return_value=None),
+		):
+			item = self.item_com_estoque(7)
+
+		self.assertEqual(self.saldo(item.name), 7)
+		self.assertTrue(
+			frappe.db.exists(
+				"Stock Entry Detail", {"item_code": item.name, "docstatus": 1, "t_warehouse": self.armazem_a}
+			)
+		)
+		self.assertFalse(frappe.db.exists("Stock Reconciliation Item", {"item_code": item.name}))
+
+	def test_ajuste_num_site_sem_lancamentos_e_sem_conta_de_abertura(self):
+		item = self.novo_item(em_estoque=1, warehouse_estoque=self.armazem_a, quantidade=0)
+		with (
+			patch("neogen_nexus.neogen_nexus.estoque._site_tem_lancamento_de_estoque", return_value=False),
+			patch("neogen_nexus.neogen_nexus.estoque._conta_de_abertura", return_value=None),
+		):
+			res = registrar_movimento_estoque(item.name, "ajuste", 4)
+
+		self.assertEqual(res["doctype"], "Stock Entry")
+		self.assertEqual(self.saldo(item.name), 4)
 
 	def test_falha_no_estoque_inicial_desfaz_o_item(self):
 		codigo = "NX-TESTE-" + frappe.generate_hash(length=8).upper()
@@ -126,13 +157,13 @@ class TestEstoqueItem(FrappeTestCase):
 
 	def test_editar_quantidade_depois_da_criacao_nao_lanca(self):
 		item = self.item_com_estoque(10)
-		antes = self.contar_reconciliacoes(item.name)
+		antes = self.contar_lancamentos(item.name)
 
 		item.reload()
 		item.quantidade = 99
 		item.save()
 
-		self.assertEqual(self.contar_reconciliacoes(item.name), antes)
+		self.assertEqual(self.contar_lancamentos(item.name), antes)
 		self.assertEqual(self.saldo(item.name), 10)
 		self.assertEqual(frappe.db.get_value("Item", item.name, "quantidade"), 10)
 
@@ -142,6 +173,32 @@ class TestEstoqueItem(FrappeTestCase):
 		item.warehouse_estoque = self.armazem_b
 		with self.assertRaisesRegex(frappe.ValidationError, "Transferir"):
 			item.save()
+
+	# ─── "Controlar estoque" manda no is_stock_item ──────────────────────
+
+	def test_sem_controlar_estoque_o_item_nao_e_de_estoque(self):
+		# O padrão do ERPNext é is_stock_item=1; em_estoque desligado vence.
+		item = self.novo_item(is_stock_item=1)
+		self.assertEqual(item.is_stock_item, 0)
+
+	def test_controlar_estoque_liga_is_stock_item(self):
+		item = self.novo_item(em_estoque=1, warehouse_estoque=self.armazem_a, quantidade=0)
+		self.assertEqual(item.is_stock_item, 1)
+
+	def test_desmarcar_controlar_estoque_sem_historico_desliga(self):
+		item = self.novo_item(em_estoque=1, warehouse_estoque=self.armazem_a, quantidade=0)
+		item.reload()
+		item.em_estoque = 0
+		item.save()
+		self.assertEqual(frappe.db.get_value("Item", item.name, "is_stock_item"), 0)
+
+	def test_desmarcar_controlar_estoque_com_historico_bloqueia(self):
+		item = self.item_com_estoque(5)
+		item.reload()
+		item.em_estoque = 0
+		with self.assertRaisesRegex(frappe.ValidationError, "Controlar estoque"):
+			item.save()
+		self.assertEqual(frappe.db.get_value("Item", item.name, "is_stock_item"), 1)
 
 	def test_opening_stock_preenchido_da_erro(self):
 		with self.assertRaisesRegex(frappe.ValidationError, "opening_stock"):
@@ -315,11 +372,18 @@ def _item_group(nome):
 			{
 				"doctype": "Item Group",
 				"item_group_name": nome,
-				"parent_item_group": "All Item Groups",
+				"parent_item_group": _grupo_raiz(),
 				"is_group": 0,
 			}
 		).insert(ignore_permissions=True)
 	return nome
+
+
+def _grupo_raiz():
+	"""O nome do grupo raiz depende do idioma do setup ("All Item Groups", "Todos os Grupos"...)."""
+	return frappe.db.get_value(
+		"Item Group", {"is_group": 1, "parent_item_group": ("in", ("", None))}, "name"
+	) or frappe.db.get_value("Item Group", {"is_group": 1}, "name", order_by="lft asc")
 
 
 def _uom(nome):

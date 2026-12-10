@@ -28,8 +28,8 @@ fixtures = [
         "filters": [["module", "=", "NeoGen Nexus"]]
     },
     {
-        # Esconde opening_stock / valuation_rate / standard_rate do Item
-        # (estoque e preço vêm das tabelas da NeoGen).
+        # Esconde opening_stock / valuation_rate / standard_rate / is_stock_item
+        # do Item (estoque e preço vêm dos campos e tabelas da NeoGen).
         "dt": "Property Setter",
         "filters": [["module", "=", "NeoGen Nexus"]]
     }
@@ -171,6 +171,7 @@ doctype_js = {"Item": "public/js/item.js"}
 doc_events = {
 	"Item": {
 		"onload": "neogen_nexus.neogen_nexus.item.onload",
+		"before_validate": "neogen_nexus.neogen_nexus.item.before_validate",
 		"validate": "neogen_nexus.neogen_nexus.item.validate",
 		"after_insert": "neogen_nexus.neogen_nexus.item.after_insert",
 		"on_update": "neogen_nexus.neogen_nexus.item.on_update",

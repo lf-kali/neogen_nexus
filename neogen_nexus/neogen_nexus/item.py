@@ -14,6 +14,8 @@ Modelo:
 - Os campos nativos opening_stock / valuation_rate / standard_rate ficam
   ocultos (Property Setters) e bloqueados aqui, porque lançariam estoque e
   preço por fora das tabelas da NeoGen (lançamento em dobro).
+- "Controlar estoque" (em_estoque) é o único checkbox de estoque: o nativo
+  is_stock_item ("Maintain Stock") fica oculto e é sempre copiado dele.
 """
 
 import frappe
@@ -41,6 +43,40 @@ CAMPOS_NATIVOS_BLOQUEADOS = {
 }
 
 
+# ─── before_validate: um checkbox só para estoque ────────────────────────────
+
+
+def before_validate(doc, method=None):
+	"""
+	Copia em_estoque para o nativo is_stock_item. Roda antes do validate do
+	ERPNext, que então já enxerga o valor certo (e o cant_change dele não
+	dispara com mensagem em inglês: o bloqueio abaixo vem antes).
+	"""
+	controla = 1 if doc.get("em_estoque") else 0
+
+	if not controla and not doc.is_new():
+		_bloquear_desligar_estoque_com_historico(doc)
+
+	doc.is_stock_item = controla
+
+
+def _bloquear_desligar_estoque_com_historico(doc):
+	controlava = frappe.db.get_value("Item", doc.name, "is_stock_item")
+	if not controlava:
+		return
+
+	# Mesma checagem que o ERPNext usa para travar is_stock_item (Item.cant_change):
+	# notas, recebimentos, Stock Entries, reconciliações, pedidos, BOM etc.
+	vinculado = doc._get_linked_submitted_documents(["is_stock_item"])
+	if vinculado:
+		frappe.throw(
+			"Este item já tem movimentações de estoque registradas, então não é possível "
+			"desmarcar 'Controlar estoque'. Exemplo de documento vinculado: "
+			f"{frappe.get_desk_link(vinculado['doctype'], vinculado['docname'])}.",
+			title="Item com histórico de estoque",
+		)
+
+
 # ─── validate ────────────────────────────────────────────────────────────────
 
 
@@ -49,10 +85,6 @@ def validate(doc, method=None):
 
 	_bloquear_campos_nativos(doc, antes)
 	_validar_listas_de_preco(doc)
-
-	if doc.get("em_estoque"):
-		# Stock Reconciliation / Stock Entry só aceitam itens de estoque
-		doc.is_stock_item = 1
 
 	if antes is None:
 		if flt(doc.get("quantidade")) < 0:
