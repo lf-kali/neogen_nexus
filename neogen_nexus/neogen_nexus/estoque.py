@@ -123,26 +123,32 @@ def criar_reconciliacao(
 	observacoes: str | None = None,
 ):
 	"""
-	Cria e submete um Stock Reconciliation deixando o item com `qty` no armazém.
+	Deixa o item com `qty` no armazém e devolve o documento submetido.
 
-	abertura=True usa o purpose "Opening Stock" contra a conta de abertura
-	temporária, se a empresa tiver uma; senão cai numa reconciliação comum
-	(conta de ajuste de estoque da empresa).
+	Normalmente é um Stock Reconciliation. Com abertura=True e uma conta de
+	abertura temporária na empresa, usa o purpose "Opening Stock" contra ela.
+
+	O ERPNext trata como ABERTURA toda reconciliação feita quando o site ainda
+	não tem nenhum lançamento de estoque, e aí exige uma conta de ativo/passivo
+	(a de ajuste de estoque é de resultado e é recusada). Sem conta de
+	abertura nesse caso, o saldo é zero, então uma Entrada de Material com
+	`qty` dá o mesmo resultado: é o que o próprio ERPNext faz com o campo
+	nativo opening_stock do Item.
 	"""
 	company = validar_armazem(warehouse)
 	saldo = saldo_no_armazem(item.name, warehouse)
+	conta_abertura = _conta_de_abertura(company)
+	tratada_como_abertura = abertura or not _site_tem_lancamento_de_estoque()
+
+	if tratada_como_abertura and not conta_abertura and saldo.qty == 0 and flt(qty) > 0:
+		return _criar_entrada_de_material(item, warehouse, qty, company, ignore_permissions, observacoes)
 
 	sr = frappe.new_doc("Stock Reconciliation")
 	sr.company = company
 	sr.purpose = "Stock Reconciliation"
-
-	if abertura:
-		conta_abertura = frappe.db.get_value(
-			"Account", {"company": company, "account_type": "Temporary", "is_group": 0}, "name"
-		)
-		if conta_abertura:
-			sr.purpose = "Opening Stock"
-			sr.expense_account = conta_abertura
+	if tratada_como_abertura and conta_abertura:
+		sr.purpose = "Opening Stock"
+		sr.expense_account = conta_abertura
 
 	linha = {"item_code": item.name, "warehouse": warehouse, "qty": flt(qty)}
 	if saldo.qty <= 0:
@@ -160,6 +166,49 @@ def criar_reconciliacao(
 	sr.insert()
 	sr.submit()
 	return sr
+
+
+def _conta_de_abertura(company: str) -> str | None:
+	"""Conta temporária de abertura (ativo/passivo). O plano de contas padrão do
+	ERPNext cria a "Temporary Opening"; o brasileiro, por exemplo, não."""
+	return frappe.db.get_value(
+		"Account",
+		{"company": company, "account_type": "Temporary", "is_group": 0, "report_type": "Balance Sheet"},
+		"name",
+	)
+
+
+def _site_tem_lancamento_de_estoque() -> bool:
+	# Mesma consulta que o ERPNext usa para decidir se a reconciliação é de abertura.
+	return bool(frappe.db.sql("select name from `tabStock Ledger Entry` limit 1"))
+
+
+def _criar_entrada_de_material(item, warehouse, qty, company, ignore_permissions, observacoes):
+	se = frappe.new_doc("Stock Entry")
+	se.purpose = "Material Receipt"
+	se.stock_entry_type = stock_entry_type_por_purpose("Material Receipt")
+	se.company = company
+	linha = {
+		"item_code": item.name,
+		"qty": flt(qty),
+		"transfer_qty": flt(qty),
+		"uom": item.stock_uom,
+		"stock_uom": item.stock_uom,
+		"conversion_factor": 1,
+		"t_warehouse": warehouse,
+	}
+	taxa = taxa_de_referencia(item, warehouse)
+	if taxa:
+		linha["basic_rate"] = taxa
+	else:
+		linha["allow_zero_valuation_rate"] = 1
+	se.append("items", linha)
+	preencher_auditoria(se, observacoes)
+
+	se.flags.ignore_permissions = ignore_permissions
+	se.insert()
+	se.submit()
+	return se
 
 
 def atualizar_campos_do_item(item_code: str, **valores) -> None:
