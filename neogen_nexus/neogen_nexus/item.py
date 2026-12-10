@@ -2,29 +2,31 @@
 """
 doc_events do Item (registrados em neogen_nexus/hooks.py).
 
-- precos_compra / precos_venda  -> upsert de Item Price (buying / selling)
-- em_estoque + quantidade       -> Stock Reconciliation (abertura ou ajuste)
-
-Tratamento de erro (trade-off):
-- Preços NÃO travam o salvamento: a falha é registrada no Error Log e o
-  usuário vê um aviso. O upsert é idempotente e roda a cada save, então salvar
-  de novo corrige.
-- Estoque TRAVA por padrão (ESTOQUE_TRAVA_SALVAMENTO). Se a reconciliação
-  falhasse em silêncio, o Item ficaria salvo dizendo "quantidade = X" sem o
-  lançamento no razão, e a próxima edição compararia com esse valor errado.
-  Mude para False para só registrar o erro e seguir.
+Modelo:
+- Preços: cada linha de precos_compra / precos_venda vira um Item Price
+  (upsert a cada save). Linha removida apaga o Item Price daquela lista.
+  Falha aqui NÃO trava o save: vai para o Error Log e salvar de novo corrige.
+- Estoque: o save do Item só mexe em estoque na CRIAÇÃO (after_insert),
+  lançando a quantidade inicial. Se esse lançamento falhar, a exceção sobe e
+  a transação inteira é desfeita: o Item não existe sem o estoque que diz ter.
+  Depois disso, toda movimentação passa por
+  neogen_nexus.neogen_nexus.api.registrar_movimento_estoque.
+- Os campos nativos opening_stock / valuation_rate / standard_rate ficam
+  ocultos (Property Setters) e bloqueados aqui, porque lançariam estoque e
+  preço por fora das tabelas da NeoGen (lançamento em dobro).
 """
 
 import frappe
 from frappe.utils import flt
 
+from neogen_nexus.neogen_nexus.api import PAPEIS_POR_MOVIMENTO
 from neogen_nexus.neogen_nexus.estoque import (
-	company_do_armazem,
+	MOVIMENTOS,
+	criar_reconciliacao,
+	opcoes_motivo,
 	saldo_no_armazem,
-	taxa_de_referencia,
+	tem_saldo_em_algum_armazem,
 )
-
-ESTOQUE_TRAVA_SALVAMENTO = True
 
 TABELAS_PRECO = (
 	# (campo da tabela no Item, flag do Item Price)
@@ -32,18 +34,53 @@ TABELAS_PRECO = (
 	("precos_venda", "selling"),
 )
 
+CAMPOS_NATIVOS_BLOQUEADOS = {
+	"opening_stock": "Estoque de abertura",
+	"valuation_rate": "Taxa de valorização",
+	"standard_rate": "Preço de venda padrão",
+}
+
 
 # ─── validate ────────────────────────────────────────────────────────────────
 
 
 def validate(doc, method=None):
+	antes = None if doc.is_new() else doc.get_doc_before_save()
+
+	_bloquear_campos_nativos(doc, antes)
 	_validar_listas_de_preco(doc)
 
 	if doc.get("em_estoque"):
 		# Stock Reconciliation / Stock Entry só aceitam itens de estoque
 		doc.is_stock_item = 1
+
+	if antes is None:
 		if flt(doc.get("quantidade")) < 0:
 			frappe.throw("A quantidade em estoque não pode ser negativa.")
+		if not doc.get("em_estoque"):
+			doc.quantidade = 0
+	else:
+		_validar_troca_de_armazem(doc, antes)
+		_ignorar_mudanca_de_quantidade(doc, antes)
+
+
+def _bloquear_campos_nativos(doc, antes):
+	"""
+	Bloqueia os campos nativos que criariam estoque/preço por fora das tabelas
+	da NeoGen. Num Item já salvo, só bloqueia se o valor MUDOU: itens antigos
+	com esses campos preenchidos continuam salvando.
+	"""
+	for campo, rotulo in CAMPOS_NATIVOS_BLOQUEADOS.items():
+		valor = flt(doc.get(campo))
+		if not valor:
+			continue
+		if antes is not None and flt(antes.get(campo)) == valor:
+			continue
+		frappe.throw(
+			f"O campo nativo '{rotulo}' ({campo}) não é usado neste sistema. "
+			"Estoque e preço são geridos pelas tabelas da NeoGen: use 'Preços de compra' / "
+			"'Preços de venda' e 'Controlar estoque' + 'Quantidade em estoque'."
+		)
 
 
 def _validar_listas_de_preco(doc):
@@ -62,21 +99,97 @@ def _validar_listas_de_preco(doc):
 			vistas[row.price_list] = f"{tabela} #{row.idx}"
 
 
-# ─── on_update ───────────────────────────────────────────────────────────────
+def _validar_troca_de_armazem(doc, antes):
+	if not antes.get("warehouse_estoque") or doc.get("warehouse_estoque") == antes.get("warehouse_estoque"):
+		return
+	if tem_saldo_em_algum_armazem(doc.name):
+		frappe.throw(
+			"Este item já tem saldo em estoque, então o armazém não pode ser trocado no cadastro. "
+			"Use o botão 'Transferir' para mover o estoque para outro armazém."
+		)
+
+
+def _ignorar_mudanca_de_quantidade(doc, antes):
+	"""
+	Depois da criação, `quantidade` é só leitura: o valor que vale é o do razão
+	(Bin). Qualquer valor enviado é descartado (não rejeitado, porque o
+	formulário reenvia o valor que o onload mostrou, que pode diferir do que
+	está gravado no banco).
+	"""
+	if doc.get("em_estoque") and doc.get("warehouse_estoque"):
+		real = saldo_no_armazem(doc.name, doc.warehouse_estoque).qty
+	else:
+		real = flt(antes.get("quantidade"))
+
+	enviado = flt(doc.get("quantidade"))
+	if enviado not in (real, flt(antes.get("quantidade"))):
+		frappe.msgprint(
+			"A quantidade em estoque não é alterada pelo cadastro do item e foi ignorada. "
+			"Use os botões de estoque (entrada, saída, transferir ou ajustar).",
+			indicator="orange",
+			alert=True,
+		)
+	doc.quantidade = real
+
+
+# ─── after_insert: estoque inicial ───────────────────────────────────────────
+
+
+def after_insert(doc, method=None):
+	"""
+	Lança o estoque inicial. Sem try/except de propósito: se falhar, a
+	exceção sobe e o Frappe desfaz a transação, inclusive o próprio Item.
+	Usa as permissões de quem está criando o Item.
+	"""
+	if not doc.get("em_estoque") or not doc.get("warehouse_estoque"):
+		return
+	if flt(doc.get("quantidade")) <= 0:
+		return
+
+	sr = criar_reconciliacao(
+		doc,
+		doc.warehouse_estoque,
+		flt(doc.quantidade),
+		abertura=True,
+		observacoes="Estoque inicial lançado na criação do item.",
+	)
+	frappe.msgprint(
+		f"Estoque inicial lançado: {frappe.utils.get_link_to_form(sr.doctype, sr.name)}",
+		indicator="green",
+		alert=True,
+	)
+
+
+# ─── on_update: preços ───────────────────────────────────────────────────────
 
 
 def on_update(doc, method=None):
 	_sincronizar_precos(doc)
-	_sincronizar_estoque(doc)
 
 
 def _sincronizar_precos(doc):
 	try:
 		frappe.db.savepoint("nx_item_precos")
+
+		atuais = set()
 		for tabela, flag in TABELAS_PRECO:
 			for row in doc.get(tabela) or []:
 				if row.price_list:
 					_upsert_item_price(doc.name, row.price_list, flt(row.price_list_rate), flag)
+					atuais.add(row.price_list)
+
+		# Só apaga Item Price de listas que ESTAVAM nas tabelas antes deste
+		# save (o sync gerenciava). Item Price de outras listas nunca é tocado.
+		antes = None if doc.flags.in_insert else doc.get_doc_before_save()
+		if antes:
+			anteriores = {
+				row.price_list
+				for tabela, _flag in TABELAS_PRECO
+				for row in antes.get(tabela) or []
+				if row.price_list
+			}
+			for price_list in anteriores - atuais:
+				_apagar_item_price(doc.name, price_list)
 	except Exception:
 		frappe.db.rollback(save_point="nx_item_precos")
 		_descartar_ultima_mensagem()
@@ -93,10 +206,23 @@ def _sincronizar_precos(doc):
 		)
 
 
+def _filtros_item_price(item_code, price_list):
+	"""
+	Item Price "genérico" do item na lista, que é o que o sync gerencia.
+	Preços específicos de cliente, fornecedor ou lote ficam de fora.
+	"""
+	filtros = {"item_code": item_code, "price_list": price_list}
+	meta = frappe.get_meta("Item Price")
+	for campo in ("customer", "supplier", "batch_no"):
+		if meta.has_field(campo):
+			filtros[campo] = ("is", "not set")
+	return filtros
+
+
 def _upsert_item_price(item_code, price_list, rate, flag):
 	"""Casa por item_code + price_list. Respeita as permissões do usuário."""
 	nome = frappe.db.get_value(
-		"Item Price", {"item_code": item_code, "price_list": price_list}, "name", order_by="creation asc"
+		"Item Price", _filtros_item_price(item_code, price_list), "name", order_by="creation asc"
 	)
 	if nome:
 		item_price = frappe.get_doc("Item Price", nome)
@@ -117,87 +243,35 @@ def _upsert_item_price(item_code, price_list, rate, flag):
 		).insert()
 
 
-def _sincronizar_estoque(doc):
-	if not doc.get("em_estoque") or not doc.get("warehouse_estoque"):
-		return
-
-	novo = bool(doc.flags.in_insert)  # no on_update de um insert
-	if not novo:
-		antes = doc.get_doc_before_save()
-		if antes and flt(antes.get("quantidade")) == flt(doc.quantidade) and antes.get("em_estoque"):
-			return  # quantidade não mudou
-
-	saldo = saldo_no_armazem(doc.name, doc.warehouse_estoque)
-	if flt(doc.quantidade) == saldo.qty:
-		return  # razão já está nessa quantidade (ex.: campo atualizado pelo onload)
-	if novo and not flt(doc.quantidade):
-		return  # item novo sem estoque inicial: nada a lançar
-
-	try:
-		_criar_reconciliacao(doc, abertura=novo, saldo=saldo)
-	except Exception:
-		if ESTOQUE_TRAVA_SALVAMENTO:
-			raise
-		_descartar_ultima_mensagem()
-		frappe.log_error(
-			title=f"NeoGen Nexus: falha ao lançar estoque do item {doc.name}",
-			reference_doctype="Item",
-			reference_name=doc.name,
-		)
-		frappe.msgprint(
-			"O item foi salvo, mas a quantidade em estoque NÃO foi lançada. Detalhes no Error Log.",
-			indicator="red",
-			alert=True,
-		)
-
-
-def _criar_reconciliacao(doc, abertura, saldo):
-	warehouse = doc.warehouse_estoque
-	company = company_do_armazem(warehouse)
-
-	sr = frappe.new_doc("Stock Reconciliation")
-	sr.company = company
-	sr.purpose = "Stock Reconciliation"
-
-	if abertura:
-		# Saldo de abertura vai contra a conta de abertura temporária (exigência
-		# do ERPNext para purpose "Opening Stock"). Sem essa conta na empresa,
-		# cai numa reconciliação comum contra a conta de ajuste de estoque.
-		conta_abertura = frappe.db.get_value(
-			"Account", {"company": company, "account_type": "Temporary", "is_group": 0}, "name"
-		)
-		if conta_abertura:
-			sr.purpose = "Opening Stock"
-			sr.expense_account = conta_abertura
-
-	linha = {"item_code": doc.name, "warehouse": warehouse, "qty": flt(doc.quantidade)}
-	if saldo.qty <= 0:
-		# Sem estoque atual não há valorização para herdar: informa um custo.
-		# Com estoque, deixa em branco e o ERPNext mantém a valorização atual.
-		taxa = taxa_de_referencia(doc, warehouse)
-		if taxa:
-			linha["valuation_rate"] = taxa
-		else:
-			linha["allow_zero_valuation_rate"] = 1
-	sr.append("items", linha)
-
-	sr.insert()
-	sr.submit()
-	frappe.msgprint(
-		f"Estoque lançado: {frappe.utils.get_link_to_form('Stock Reconciliation', sr.name)}",
-		indicator="green",
-		alert=True,
-	)
+def _apagar_item_price(item_code, price_list):
+	for nome in frappe.get_all(
+		"Item Price", filters=_filtros_item_price(item_code, price_list), pluck="name"
+	):
+		frappe.delete_doc("Item Price", nome)
 
 
 # ─── onload ──────────────────────────────────────────────────────────────────
 
 
 def onload(doc, method=None):
-	"""Mostra no formulário a quantidade real do razão, não a última digitada:
-	vendas, compras e Stock Entries mudam o saldo sem passar pelo Item."""
+	"""
+	- Mostra a quantidade real do razão (Bin), não a última gravada: vendas,
+	  compras e Stock Entries mudam o saldo sem passar pelo Item. A leitura do
+	  Bin é direta no banco, então funciona para qualquer papel que abra o Item.
+	- Manda para o formulário o que os botões de estoque precisam: se o item
+	  tem saldo (trava o armazém), papéis por movimento e opções de motivo.
+	"""
 	if doc.get("em_estoque") and doc.get("warehouse_estoque"):
 		doc.quantidade = saldo_no_armazem(doc.name, doc.warehouse_estoque).qty
+
+	doc.set_onload("nx_tem_saldo", tem_saldo_em_algum_armazem(doc.name))
+	doc.set_onload(
+		"nx_papeis_movimento", {tipo: sorted(papeis) for tipo, papeis in PAPEIS_POR_MOVIMENTO.items()}
+	)
+	doc.set_onload(
+		"nx_motivos",
+		{tipo: opcoes_motivo(cfg.campo_motivo) for tipo, cfg in MOVIMENTOS.items() if cfg.campo_motivo},
+	)
 
 
 def _descartar_ultima_mensagem():
